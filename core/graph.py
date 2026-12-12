@@ -18,8 +18,6 @@ from core.tools import execute_database_operation, fetch_system_metrics
 
 load_dotenv()
 
-DEFAULT_DB_URL = "postgresql://USER:PASSWORD@HOST/neondb?sslmode=require"
-
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 llm = None
 
@@ -201,7 +199,7 @@ _checkpointer = None
 def ensure_checkpointer_connection():
     """Reconnects automatically if Neon suspended an idle connection."""
     global _db_conn, _checkpointer
-    db_uri = os.getenv("DATABASE_URL", DEFAULT_DB_URL)
+    db_uri = os.getenv("DATABASE_URL", "")
     if not db_uri or not db_uri.startswith("postgres"):
         return
 
@@ -247,7 +245,7 @@ def create_engine():
         END: END,
     })
 
-    db_uri = os.getenv("DATABASE_URL", DEFAULT_DB_URL)
+    db_uri = os.getenv("DATABASE_URL", "")
 
     if db_uri and db_uri.startswith("postgres"):
         try:
