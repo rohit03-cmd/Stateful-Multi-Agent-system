@@ -9,11 +9,16 @@ from pydantic import BaseModel
 from langgraph.types import Command
 
 from core.graph import engine, ensure_checkpointer_connection
+from core.schemas import TelemetrySample
+from core.tools import get_model_metadata
 
 app = FastAPI(
-    title="Multi-Agent AI Workflow Engine",
-    description="Production-grade Cyclical Agent Framework with Postgres Checkpoints and HITL",
-    version="1.0.0"
+    title="Stateful Multi-Agent AI & ML Decision Engine",
+    description=(
+        "End-to-end cost-sensitive ML outage prediction + cyclical LangGraph "
+        "orchestration with PostgreSQL checkpointing and HITL approval gates."
+    ),
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -27,13 +32,17 @@ app.add_middleware(
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_HTML = BASE_DIR / "static" / "index.html"
 
+
 class RunRequest(BaseModel):
     goal: str
     thread_id: Optional[str] = None
+    telemetry: Optional[TelemetrySample] = None
+
 
 class ResumeRequest(BaseModel):
     thread_id: str
     approved: bool
+
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_dashboard():
@@ -41,13 +50,24 @@ async def serve_dashboard():
         raise HTTPException(status_code=500, detail="Dashboard UI file not found.")
     return STATIC_HTML.read_text(encoding="utf-8")
 
+
 @app.get("/health")
 def health_check():
     return {
         "status": "online",
-        "framework": "LangGraph v0.2+",
-        "checkpointer": "PostgreSQL (Neon) / MemoryFallback"
+        "framework": "LangGraph + scikit-learn",
+        "checkpointer": "PostgreSQL (Neon) / MemoryFallback",
     }
+
+
+@app.get("/api/model-info")
+def model_info():
+    """Return trained ML model metrics and business cost optimization summary."""
+    try:
+        return get_model_metadata()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.post("/api/run")
 async def run_workflow(req: RunRequest):
@@ -57,9 +77,10 @@ async def run_workflow(req: RunRequest):
 
     initial_input = {
         "user_goal": req.goal,
+        "telemetry": req.telemetry.model_dump() if req.telemetry else None,
         "iteration": 0,
         "max_iterations": 3,
-        "execution_logs": [f"[Init] Dispatched job for thread: {thread_id}"]
+        "execution_logs": [f"[Init] Dispatched job for thread: {thread_id}"],
     }
 
     try:
@@ -76,10 +97,11 @@ async def run_workflow(req: RunRequest):
             "is_interrupted": is_interrupted,
             "interrupt_details": interrupt_details,
             "execution_logs": state_snapshot.values.get("execution_logs", []),
-            "state": state_snapshot.values
+            "state": state_snapshot.values,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.post("/api/resume")
 async def resume_workflow(req: ResumeRequest):
@@ -98,10 +120,11 @@ async def resume_workflow(req: ResumeRequest):
             "is_interrupted": is_interrupted,
             "interrupt_details": interrupt_details,
             "execution_logs": state_snapshot.values.get("execution_logs", []),
-            "state": state_snapshot.values
+            "state": state_snapshot.values,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/api/state/{thread_id}")
 async def get_state(thread_id: str):
@@ -113,10 +136,12 @@ async def get_state(thread_id: str):
     return {
         "values": state_snapshot.values,
         "next": state_snapshot.next,
-        "tasks": [t.name for t in state_snapshot.tasks]
+        "tasks": [t.name for t in state_snapshot.tasks],
     }
+
 
 if __name__ == "__main__":
     import uvicorn
+
     port = int(os.environ.get("PORT", 8000))
     uvicorn.run(app, host="0.0.0.0", port=port)

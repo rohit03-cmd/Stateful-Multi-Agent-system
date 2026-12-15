@@ -15,6 +15,8 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY core/ ./core/
+COPY ml/ ./ml/
+COPY models/ ./models/
 COPY static/ ./static/
 COPY main.py .
 

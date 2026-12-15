@@ -1,99 +1,326 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Multi-Agent AI Workflow Engine</title>
+  <title>Stateful Multi-Agent ML Decision Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    pre, code { font-family: 'JetBrains Mono', monospace; }
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #090A0F;
+      color: #F3F4F6;
+      -webkit-font-smoothing: antialiased;
+    }
+    pre, code, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .surface-primary {
+      background-color: #11131A;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .surface-elevated {
+      background-color: #161922;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .surface-elevated-interactive {
+      background-color: #161922;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+    }
+    .surface-elevated-interactive:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      background-color: #1A1E29;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+    }
+    /* Custom dark scrollbar */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #262A36 transparent;
+    }
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: #262A36;
+      border-radius: 9999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: #34394A;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+<body class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
   <div class="max-w-6xl mx-auto space-y-6">
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-slate-800 gap-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-          <h1 class="text-2xl font-bold tracking-tight">Multi-Agent AI Workflow Engine</h1>
+
+    <!-- Top Header Bar -->
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+      <div class="space-y-2.5 min-w-0">
+        <div class="flex items-center gap-3">
+          <span class="relative flex h-2.5 w-2.5 shrink-0" aria-label="System online">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-60"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#10B981]"></span>
+          </span>
+          <h1 class="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[#F3F4F6] leading-tight truncate">
+            Stateful Multi-Agent ML Decision Engine
+          </h1>
         </div>
-        <p class="text-sm text-slate-400 mt-1">LangGraph &bull; Python &bull; FastAPI &bull; PostgreSQL Checkpointing &bull; HITL Gates</p>
+        <div class="flex flex-wrap items-center gap-1.5 pl-5 sm:pl-0">
+          <span class="px-2 py-0.5 text-[11px] font-medium text-[#9CA3AF] bg-[#11131A] border border-white/[0.08] rounded-md">scikit-learn</span>
+          <span class="px-2 py-0.5 text-[11px] font-medium text-[#9CA3AF] bg-[#11131A] border border-white/[0.08] rounded-md">LangGraph</span>
+          <span class="px-2 py-0.5 text-[11px] font-medium text-[#9CA3AF] bg-[#11131A] border border-white/[0.08] rounded-md">FastAPI</span>
+          <span class="px-2 py-0.5 text-[11px] font-medium text-[#9CA3AF] bg-[#11131A] border border-white/[0.08] rounded-md">PostgreSQL</span>
+          <span class="px-2 py-0.5 text-[11px] font-medium text-[#9CA3AF] bg-[#11131A] border border-white/[0.08] rounded-md">HITL Gates</span>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
-        <span class="text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-md text-slate-300">
-          Thread: <span id="displayThreadId" class="font-mono text-emerald-400">Idle</span>
-        </span>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button
+          id="copyThreadBtn"
+          type="button"
+          onclick="copyThreadId()"
+          title="Copy thread ID"
+          class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#11131A] border border-white/[0.08] hover:border-white/[0.16] text-xs text-[#9CA3AF] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]"
+        >
+          <span class="text-[#6B7280]">Thread:</span>
+          <span id="displayThreadId" class="font-mono text-[#F3F4F6]">Idle</span>
+          <svg id="copyIcon" class="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#F3F4F6] transition duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <svg id="checkIcon" class="hidden w-3.5 h-3.5 text-[#10B981]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span id="copyToast" class="hidden text-[11px] font-medium text-[#10B981]">Copied</span>
+        </button>
+
+        <a
+          href="/docs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11131A] border border-white/[0.08] hover:border-white/[0.16] hover:bg-[#161922] text-xs font-medium text-[#F3F4F6] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]"
+        >
+          <span>API Docs (/docs)</span>
+          <svg class="w-3.5 h-3.5 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
       </div>
     </header>
 
-    <section class="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
-      <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Recruiter 1-Click Verification Scenarios</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <button onclick="setQuery('Execute database mutation: UPDATE production_nodes and sync cluster records')"
-          class="text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/50 transition">
-          <div class="text-xs font-bold text-amber-400">1. Trigger HITL Review Gate</div>
-          <div class="text-xs text-slate-400 mt-1">Triggers LangGraph interrupt() before updating production tables.</div>
+    <!-- ML Model Card & Business Decision Impact -->
+    <section class="surface-primary rounded-xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="section-label">ML Model Card &amp; Asymmetric Business Decision Impact</h2>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#161922] border border-white/[0.08] self-start sm:self-auto">
+          <svg class="w-3.5 h-3.5 text-[#6366F1] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+          </svg>
+          <span id="modelNameBadge" class="font-mono text-xs text-[#F3F4F6]">Loading model...</span>
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#10B981]/10 border border-[#10B981]/25 text-[10px] font-medium text-[#10B981]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+            Active
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="surface-elevated-interactive rounded-xl p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[#9CA3AF]">Test ROC-AUC</span>
+            <span class="text-[10px] font-medium text-[#10B981] bg-[#10B981]/10 border border-[#10B981]/20 px-1.5 py-0.5 rounded">Calibrated</span>
+          </div>
+          <div id="metricAuc" class="font-mono text-2xl font-semibold text-[#F9FAFB] tabular-nums tracking-tight">--</div>
+          <div class="text-[11px] text-[#6B7280]">Held-out stratified test split</div>
+        </div>
+
+        <div class="surface-elevated-interactive rounded-xl p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[#9CA3AF]">Cost-Optimal Threshold</span>
+            <span class="text-[10px] font-medium text-[#9CA3AF] bg-white/[0.04] border border-white/[0.08] px-1.5 py-0.5 rounded">20:1 Ratio</span>
+          </div>
+          <div id="metricThresh" class="font-mono text-2xl font-semibold text-[#F9FAFB] tabular-nums tracking-tight">--</div>
+          <div class="text-[11px] text-[#6B7280]">Outage $10k vs Action $500</div>
+        </div>
+
+        <div class="surface-elevated-interactive rounded-xl p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[#9CA3AF]">Test Net Savings (vs No-ML)</span>
+            <span class="text-[10px] font-medium text-[#10B981] bg-[#10B981]/10 border border-[#10B981]/20 px-1.5 py-0.5 rounded">ROI</span>
+          </div>
+          <div id="metricSavings" class="font-mono text-2xl font-semibold text-[#10B981] tabular-nums tracking-tight">--</div>
+          <div class="text-[11px] text-[#6B7280]">Prevented SLA downtime net of ops</div>
+        </div>
+
+        <div class="surface-elevated-interactive rounded-xl p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[#9CA3AF]">Operational Cost Reduction</span>
+            <span class="text-[10px] font-medium text-[#9CA3AF] bg-white/[0.04] border border-white/[0.08] px-1.5 py-0.5 rounded">Validated</span>
+          </div>
+          <div id="metricReduction" class="font-mono text-2xl font-semibold text-[#F9FAFB] tabular-nums tracking-tight">--</div>
+          <div class="text-[11px] text-[#6B7280]">Relative to reactive baseline</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-Click Verification Scenarios -->
+    <section class="surface-primary rounded-xl p-5 sm:p-6 space-y-4">
+      <h2 class="section-label">1-Click Verification Scenarios</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onclick="setScenario('Execute critical remediation: UPDATE production_nodes on high-risk cluster', 92.5, 89.0, 780, 6.8)"
+          class="surface-elevated-interactive rounded-xl p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#F3F4F6]">1. High-Risk ML + HITL Gate</span>
+            <span class="text-[10px] font-mono text-[#6366F1] bg-[#6366F1]/10 border border-[#6366F1]/25 px-1.5 py-0.5 rounded">Interrupt</span>
+          </div>
+          <p class="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+            High telemetry risk crosses cost threshold and pauses for human approval.
+          </p>
         </button>
-        <button onclick="setQuery('Fetch performance analytics and run validation checks across cluster-A')"
-          class="text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-blue-500/50 transition">
-          <div class="text-xs font-bold text-blue-400">2. Standard Agent Pipeline</div>
-          <div class="text-xs text-slate-400 mt-1">Passes through Planner, Tool Executor, and Verifier in a single cycle.</div>
+
+        <button
+          type="button"
+          onclick="setScenario('Score cluster telemetry and run routine health validation', 44.0, 51.0, 110, 0.35)"
+          class="surface-elevated-interactive rounded-xl p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#F3F4F6]">2. Low-Risk Standard Pipeline</span>
+            <span class="text-[10px] font-mono text-[#10B981] bg-[#10B981]/10 border border-[#10B981]/25 px-1.5 py-0.5 rounded">Auto-Pass</span>
+          </div>
+          <p class="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+            Scores healthy node below threshold; auto-completes with $0 mutation cost.
+          </p>
         </button>
-        <button onclick="setQuery('Induce network failure on data fetch to trigger heuristic fallback route')"
-          class="text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/50 transition">
-          <div class="text-xs font-bold text-emerald-400">3. Test Heuristic Fallback</div>
-          <div class="text-xs text-slate-400 mt-1">Traps failure without crashing, triggering the cyclical self-correction loop.</div>
+
+        <button
+          type="button"
+          onclick="setScenario('Induce network failure on data fetch to trigger heuristic fallback route', 78.0, 81.0, 410, 3.1)"
+          class="surface-elevated-interactive rounded-xl p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#F3F4F6]">3. Heuristic Fallback + Re-Plan</span>
+            <span class="text-[10px] font-mono text-[#9CA3AF] bg-white/[0.04] border border-white/[0.08] px-1.5 py-0.5 rounded">Cyclical</span>
+          </div>
+          <p class="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+            Traps telemetry failure without crashing, triggering Verifier cyclical recovery.
+          </p>
         </button>
       </div>
     </section>
 
-    <section class="bg-slate-900/40 border border-slate-800 rounded-xl p-5 space-y-3">
-      <label class="block text-xs font-medium text-slate-300">Goal Statement</label>
-      <div class="flex gap-3">
-        <input id="userGoal" type="text" 
-          value="Execute database mutation: UPDATE production_nodes and sync cluster records" 
-          class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
-        <button id="runBtn" onclick="runWorkflow()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm px-6 py-2.5 rounded-lg transition">
-          Run Workflow
-        </button>
+    <!-- Telemetry & Goal Execution Controls -->
+    <section class="surface-primary rounded-xl p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="section-label">Node Telemetry &amp; Workflow Dispatch</h2>
+        <span class="text-[11px] font-mono text-[#6B7280]">Cluster-A &bull; primary</span>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div class="space-y-1.5">
+          <label for="cpuInput" class="block text-[#9CA3AF] font-medium">CPU Utilization (%)</label>
+          <input id="cpuInput" type="number" step="0.5" min="0" max="100" value="92.5"
+            class="w-full font-mono tabular-nums bg-[#090A0F] border border-white/[0.08] hover:border-white/[0.16] rounded-lg px-3 py-2 text-[#F3F4F6] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]">
+        </div>
+        <div class="space-y-1.5">
+          <label for="memInput" class="block text-[#9CA3AF] font-medium">Memory Pressure (%)</label>
+          <input id="memInput" type="number" step="0.5" min="0" max="100" value="89.0"
+            class="w-full font-mono tabular-nums bg-[#090A0F] border border-white/[0.08] hover:border-white/[0.16] rounded-lg px-3 py-2 text-[#F3F4F6] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]">
+        </div>
+        <div class="space-y-1.5">
+          <label for="latInput" class="block text-[#9CA3AF] font-medium">P99 Latency (ms)</label>
+          <input id="latInput" type="number" step="10" min="0" max="10000" value="780"
+            class="w-full font-mono tabular-nums bg-[#090A0F] border border-white/[0.08] hover:border-white/[0.16] rounded-lg px-3 py-2 text-[#F3F4F6] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]">
+        </div>
+        <div class="space-y-1.5">
+          <label for="errInput" class="block text-[#9CA3AF] font-medium">5xx Error Rate (%)</label>
+          <input id="errInput" type="number" step="0.1" min="0" max="100" value="6.8"
+            class="w-full font-mono tabular-nums bg-[#090A0F] border border-white/[0.08] hover:border-white/[0.16] rounded-lg px-3 py-2 text-[#F3F4F6] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]">
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="userGoal" class="block text-xs font-medium text-[#9CA3AF]">Goal Statement</label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="userGoal" type="text"
+            value="Execute critical remediation: UPDATE production_nodes on high-risk cluster"
+            class="flex-1 bg-[#090A0F] border border-white/[0.08] hover:border-white/[0.16] rounded-lg px-3.5 py-2.5 text-sm text-[#F3F4F6] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]">
+          <button id="runBtn" type="button" onclick="runWorkflow()"
+            class="bg-[#6366F1] hover:bg-[#5558E6] active:bg-[#4F46E5] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#11131A]">
+            Run Workflow
+          </button>
+        </div>
       </div>
     </section>
 
-    <div id="hitlGate" class="hidden bg-amber-950/40 border border-amber-500/60 rounded-xl p-5 space-y-3">
-      <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm">
-        <span class="text-lg">&bull;</span>
-        <span>Human-in-the-Loop Gate: Workflow Suspended in PostgreSQL</span>
+    <!-- Human-in-the-Loop Gate -->
+    <div id="hitlGate" class="hidden surface-primary rounded-xl p-5 sm:p-6 space-y-4 !border-[#6366F1]/50">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-sm font-semibold text-[#F3F4F6]">
+          <span class="w-2 h-2 rounded-full bg-[#6366F1] animate-pulse"></span>
+          <span>Human-in-the-Loop Business Gate: Workflow Suspended</span>
+        </div>
+        <span class="text-[11px] font-mono text-[#6366F1] bg-[#6366F1]/10 border border-[#6366F1]/25 px-2 py-0.5 rounded">interrupt()</span>
       </div>
-      <p class="text-xs text-slate-300">LangGraph paused execution prior to mutating the database. Inspect payload:</p>
-      <pre id="hitlPayload" class="text-xs bg-slate-950 p-3 rounded border border-slate-800 text-amber-200 overflow-x-auto"></pre>
-      <div class="flex gap-3 pt-1">
-        <button onclick="resumeWorkflow(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
-          Approve Mutation & Resume
+      <p id="hitlPromptText" class="text-xs text-[#9CA3AF] leading-relaxed">
+        LangGraph paused execution prior to mutating production state. Inspect ML risk &amp; business impact:
+      </p>
+      <pre id="hitlPayload" class="text-xs bg-[#090A0F] p-3.5 rounded-lg border border-white/[0.06] text-[#F3F4F6] overflow-x-auto"></pre>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <button type="button" onclick="resumeWorkflow(true)"
+          class="bg-[#10B981] hover:bg-[#059669] text-[#090A0F] text-xs font-semibold px-4 py-2 rounded-lg transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]">
+          Approve Mutation &amp; Resume
         </button>
-        <button onclick="resumeWorkflow(false)" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+        <button type="button" onclick="resumeWorkflow(false)"
+          class="bg-[#161922] hover:bg-rose-950/60 text-[#F3F4F6] hover:text-rose-200 border border-white/[0.08] hover:border-rose-500/40 text-xs font-semibold px-4 py-2 rounded-lg transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]">
           Reject Mutation
         </button>
       </div>
     </div>
 
+    <!-- Execution Stream & State Inspector -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[380px]">
-        <div class="flex justify-between items-center pb-2 mb-2 border-b border-slate-800">
-          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Live Agent Execution Stream</span>
-          <span id="statusBadge" class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Idle</span>
+      <section class="surface-primary rounded-xl p-5 flex flex-col h-[380px]">
+        <div class="flex justify-between items-center pb-3 mb-3 border-b border-white/[0.06]">
+          <span class="section-label">Live Agent Execution Stream</span>
+          <span id="statusBadge" class="text-[11px] font-mono bg-[#161922] border border-white/[0.08] text-[#9CA3AF] px-2 py-0.5 rounded">Idle</span>
         </div>
-        <div id="logsBox" class="flex-1 overflow-y-auto space-y-1.5 font-mono text-xs text-slate-300 pr-2">
-          <div class="text-slate-500">// Run a goal above to monitor real-time graph events...</div>
+        <div id="logsBox" class="flex-1 overflow-y-auto space-y-1.5 font-mono text-xs text-[#9CA3AF] pr-2">
+          <div class="text-[#6B7280]">// Run a goal above to monitor real-time ML + LangGraph events...</div>
         </div>
       </section>
 
-      <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[380px]">
-        <div class="flex justify-between items-center pb-2 mb-2 border-b border-slate-800">
-          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">State Snapshot (Postgres Checkpoint)</span>
+      <section class="surface-primary rounded-xl p-5 flex flex-col h-[380px]">
+        <div class="flex justify-between items-center pb-3 mb-3 border-b border-white/[0.06]">
+          <span class="section-label">State Snapshot (Checkpointer)</span>
+          <span class="text-[11px] font-mono text-[#6B7280]">JSON</span>
         </div>
-        <pre id="stateBox" class="flex-1 overflow-y-auto font-mono text-xs bg-slate-950 p-3 rounded text-indigo-300 border border-slate-800">{}</pre>
+        <pre id="stateBox" class="flex-1 overflow-y-auto font-mono text-xs bg-[#090A0F] p-3.5 rounded-lg text-[#D1D5DB] border border-white/[0.06]">{}</pre>
       </section>
     </div>
   </div>
@@ -101,14 +328,50 @@
   <script>
     let currentThreadId = null;
 
-    function setQuery(text) {
+    async function copyThreadId() {
+      const text = document.getElementById('displayThreadId').textContent.trim();
+      if (!text || text === 'Idle') return;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('copyIcon').classList.add('hidden');
+        document.getElementById('checkIcon').classList.remove('hidden');
+        document.getElementById('copyToast').classList.remove('hidden');
+        setTimeout(() => {
+          document.getElementById('copyIcon').classList.remove('hidden');
+          document.getElementById('checkIcon').classList.add('hidden');
+          document.getElementById('copyToast').classList.add('hidden');
+        }, 1600);
+      } catch (_) {}
+    }
+
+    async function loadModelInfo() {
+      try {
+        const res = await fetch('/api/model-info');
+        if (!res.ok) return;
+        const meta = await res.json();
+        document.getElementById('modelNameBadge').textContent = meta.selected_model || 'ml_pipeline';
+        document.getElementById('metricAuc').textContent = meta.test_metrics?.roc_auc ?? '--';
+        document.getElementById('metricThresh').textContent = meta.optimal_threshold ?? '--';
+        const savings = meta.test_metrics?.net_savings_vs_no_ml_usd;
+        document.getElementById('metricSavings').textContent = savings != null ? `$${Number(savings).toLocaleString()}` : '--';
+        const pct = meta.test_metrics?.cost_reduction_pct;
+        document.getElementById('metricReduction').textContent = pct != null ? `${pct}%` : '--';
+      } catch (_) {}
+    }
+    loadModelInfo();
+
+    function setScenario(text, cpu, mem, lat, err) {
       document.getElementById('userGoal').value = text;
+      document.getElementById('cpuInput').value = cpu;
+      document.getElementById('memInput').value = mem;
+      document.getElementById('latInput').value = lat;
+      document.getElementById('errInput').value = err;
     }
 
     function addLog(message, highlight = false) {
       const box = document.getElementById('logsBox');
       const p = document.createElement('div');
-      p.className = highlight ? "text-amber-400 font-bold" : "text-slate-300";
+      p.className = highlight ? "text-[#F3F4F6] font-semibold" : "text-[#9CA3AF]";
       p.textContent = message;
       box.appendChild(p);
       box.scrollTop = box.scrollHeight;
@@ -116,11 +379,24 @@
 
     async function runWorkflow() {
       const goal = document.getElementById('userGoal').value;
+      const simulateFailure = /network failure|fallback|drift|corrupt|induce/i.test(goal);
+      const telemetry = {
+        node_id: "Cluster-A",
+        cpu_pct: parseFloat(document.getElementById('cpuInput').value),
+        memory_pct: parseFloat(document.getElementById('memInput').value),
+        p99_latency_ms: parseFloat(document.getElementById('latInput').value),
+        error_rate_pct: parseFloat(document.getElementById('errInput').value),
+        disk_io_wait_ms: 18.0,
+        active_connections: 520,
+        region_tier: "primary",
+        simulate_failure: simulateFailure
+      };
+
       currentThreadId = 'thread_' + Math.random().toString(36).substring(2, 9);
       document.getElementById('displayThreadId').textContent = currentThreadId;
       document.getElementById('hitlGate').classList.add('hidden');
       document.getElementById('statusBadge').textContent = "Running";
-      document.getElementById('statusBadge').className = "text-xs bg-blue-900 text-blue-300 px-2 py-0.5 rounded animate-pulse";
+      document.getElementById('statusBadge').className = "text-[11px] font-mono bg-[#6366F1]/15 border border-[#6366F1]/30 text-[#A5B4FC] px-2 py-0.5 rounded animate-pulse";
       document.getElementById('logsBox').innerHTML = '';
       addLog(`[System] Initialized thread session: ${currentThreadId}`);
 
@@ -128,13 +404,13 @@
         const response = await fetch('/api/run', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ goal, thread_id: currentThreadId })
+          body: JSON.stringify({ goal, thread_id: currentThreadId, telemetry })
         });
         const data = await response.json();
 
         if (!response.ok) {
           document.getElementById('statusBadge').textContent = "Failed";
-          document.getElementById('statusBadge').className = "text-xs bg-rose-900 text-rose-300 px-2 py-0.5 rounded";
+          document.getElementById('statusBadge').className = "text-[11px] font-mono bg-rose-950/60 border border-rose-500/30 text-rose-300 px-2 py-0.5 rounded";
           document.getElementById('stateBox').textContent = JSON.stringify(data, null, 2);
           addLog(`[Error] Server returned error: ${data.detail || 'Execution failed'}`, true);
           return;
@@ -143,7 +419,7 @@
         handleRunResponse(data);
       } catch (err) {
         document.getElementById('statusBadge').textContent = "Network Error";
-        document.getElementById('statusBadge').className = "text-xs bg-rose-900 text-rose-300 px-2 py-0.5 rounded";
+        document.getElementById('statusBadge').className = "text-[11px] font-mono bg-rose-950/60 border border-rose-500/30 text-rose-300 px-2 py-0.5 rounded";
         addLog(`[Error] Execution failure: ${err.message}`, true);
       }
     }
@@ -152,6 +428,7 @@
       document.getElementById('hitlGate').classList.add('hidden');
       addLog(`[Client] Decision submitted: ${approved ? 'APPROVED' : 'REJECTED'}`);
       document.getElementById('statusBadge').textContent = "Resuming";
+      document.getElementById('statusBadge').className = "text-[11px] font-mono bg-[#6366F1]/15 border border-[#6366F1]/30 text-[#A5B4FC] px-2 py-0.5 rounded animate-pulse";
 
       try {
         const response = await fetch('/api/resume', {
@@ -163,7 +440,7 @@
 
         if (!response.ok) {
           document.getElementById('statusBadge').textContent = "Failed";
-          document.getElementById('statusBadge').className = "text-xs bg-rose-900 text-rose-300 px-2 py-0.5 rounded";
+          document.getElementById('statusBadge').className = "text-[11px] font-mono bg-rose-950/60 border border-rose-500/30 text-rose-300 px-2 py-0.5 rounded";
           document.getElementById('stateBox').textContent = JSON.stringify(data, null, 2);
           addLog(`[Error] Server resume error: ${data.detail || 'Resume failed'}`, true);
           return;
@@ -183,13 +460,15 @@
 
       if (data.is_interrupted) {
         document.getElementById('statusBadge').textContent = "Waiting for Human";
-        document.getElementById('statusBadge').className = "text-xs bg-amber-900 text-amber-300 px-2 py-0.5 rounded";
+        document.getElementById('statusBadge').className = "text-[11px] font-mono bg-[#6366F1]/15 border border-[#6366F1]/35 text-[#C7D2FE] px-2 py-0.5 rounded";
         document.getElementById('hitlGate').classList.remove('hidden');
+        document.getElementById('hitlPromptText').textContent =
+          data.interrupt_details?.prompt || "Approve remediation?";
         document.getElementById('hitlPayload').textContent = JSON.stringify(data.interrupt_details, null, 2);
-        addLog("[Workflow Paused] State persisted to PostgreSQL checkpoint. Awaiting approval.", true);
+        addLog("[Workflow Paused] State persisted to checkpoint. Awaiting approval.", true);
       } else {
         document.getElementById('statusBadge').textContent = "Completed";
-        document.getElementById('statusBadge').className = "text-xs bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded";
+        document.getElementById('statusBadge').className = "text-[11px] font-mono bg-[#10B981]/15 border border-[#10B981]/30 text-[#10B981] px-2 py-0.5 rounded";
         addLog("[Workflow Complete] Final verification approved.", true);
       }
     }

@@ -1,0 +1,114 @@
+{
+  "selected_model": "logistic_regression_baseline",
+  "optimal_threshold": 0.46,
+  "dataset": {
+    "name": "Synthetic Production Cluster Telemetry",
+    "total_samples": 3000,
+    "incident_rate_pct": 6.93,
+    "train_samples": 1800,
+    "val_samples": 600,
+    "test_samples": 600,
+    "features": [
+      "cpu_pct",
+      "memory_pct",
+      "p99_latency_ms",
+      "error_rate_pct",
+      "disk_io_wait_ms",
+      "active_connections",
+      "region_tier"
+    ]
+  },
+  "business_costs": {
+    "false_negative_outage_usd": 10000.0,
+    "false_positive_remediation_usd": 500.0,
+    "cost_ratio": "20:1"
+  },
+  "test_metrics": {
+    "optimal_threshold": 0.46,
+    "val_expected_cost_usd": 155500.0,
+    "roc_auc": 0.7915,
+    "pr_auc": 0.2382,
+    "f1_score": 0.2745,
+    "precision": 0.1728,
+    "recall": 0.6667,
+    "confusion_matrix": {
+      "tn": 424,
+      "fp": 134,
+      "fn": 14,
+      "tp": 28
+    },
+    "test_cost_optimal_usd": 207000.0,
+    "test_cost_naive_050_usd": 220500.0,
+    "test_cost_no_ml_usd": 420000.0,
+    "net_savings_vs_no_ml_usd": 213000.0,
+    "cost_reduction_pct": 50.7
+  },
+  "model_comparison": {
+    "logistic_regression_baseline": {
+      "optimal_threshold": 0.46,
+      "val_expected_cost_usd": 155500.0,
+      "roc_auc": 0.7915,
+      "pr_auc": 0.2382,
+      "f1_score": 0.2745,
+      "precision": 0.1728,
+      "recall": 0.6667,
+      "confusion_matrix": {
+        "tn": 424,
+        "fp": 134,
+        "fn": 14,
+        "tp": 28
+      },
+      "test_cost_optimal_usd": 207000.0,
+      "test_cost_naive_050_usd": 220500.0,
+      "test_cost_no_ml_usd": 420000.0,
+      "net_savings_vs_no_ml_usd": 213000.0,
+      "cost_reduction_pct": 50.7
+    },
+    "hist_gradient_boosting": {
+      "optimal_threshold": 0.11,
+      "val_expected_cost_usd": 208000.0,
+      "roc_auc": 0.7299,
+      "pr_auc": 0.1764,
+      "f1_score": 0.2273,
+      "precision": 0.1351,
+      "recall": 0.7143,
+      "confusion_matrix": {
+        "tn": 366,
+        "fp": 192,
+        "fn": 12,
+        "tp": 30
+      },
+      "test_cost_optimal_usd": 216000.0,
+      "test_cost_naive_050_usd": 305500.0,
+      "test_cost_no_ml_usd": 420000.0,
+      "net_savings_vs_no_ml_usd": 204000.0,
+      "cost_reduction_pct": 48.6
+    }
+  },
+  "healthy_baseline_stats": {
+    "cpu_pct": {
+      "mean": 51.581,
+      "std": 17.893
+    },
+    "memory_pct": {
+      "mean": 57.658,
+      "std": 15.573
+    },
+    "p99_latency_ms": {
+      "mean": 137.842,
+      "std": 76.206
+    },
+    "error_rate_pct": {
+      "mean": 1.006,
+      "std": 0.971
+    },
+    "disk_io_wait_ms": {
+      "mean": 13.017,
+      "std": 8.69
+    },
+    "active_connections": {
+      "mean": 426.77,
+      "std": 160.32
+    }
+  }
+}
