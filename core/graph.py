@@ -1,7 +1,11 @@
 import os
 from typing import Any, Dict, Literal
 from dotenv import load_dotenv
-import psycopg
+
+try:
+    import psycopg
+except ImportError:
+    psycopg = None
 
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt
